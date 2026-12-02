@@ -6,9 +6,9 @@ name: CI
 on:
   # Triggers the workflow on push or pull request events but only for the "main" branch
   push:
-    branches: [ "main" ]
+    branches: ["main"]
   pull_request:
-    branches: [ "main" ]
+    branches: ["main"]
 
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
@@ -30,6 +30,9 @@ jobs:
 
       - name: Install dependencies
         run: uv sync --locked
+
+      - name: Check notebooks have no outputs
+        run: uv run nbstripout --verify notebooks/*.ipynb
 
       - name: Run pre-commit
         run: uv run pre-commit run --all-files
