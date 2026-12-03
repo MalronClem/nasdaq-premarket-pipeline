@@ -4,3 +4,7 @@
 secrets/
 __pycache__/
 scratch/
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
