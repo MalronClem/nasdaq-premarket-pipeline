@@ -31,8 +31,8 @@ What exists in the repo today:
 | Data exploration | Notebooks 01, 02, 03: sessions, volume, target, rolls, long format, keys, calendar |
 | Code quality | ruff rules in `pyproject.toml`, pre-commit hooks, GitHub Actions CI (pre-commit + `nbstripout --verify`), green badge |
 | Infrastructure as code | `infra/terraform/`: versions, variables, google provider, landing bucket, 6 BigQuery datasets. Not applied yet |
-| GCP | Project `nasdaq-premarket-pipeline`, billing linked, default in gcloud (Windows PC with WSL only so far) |
-| Decisions | ADR 0001 (Databento), 0002 (session date and calendar), 0003 (code quality tooling) |
+| GCP | Project `nasdaq-premarket-pipeline`, billing linked, default in gcloud on both machines |
+| Decisions | ADR 0001 (Databento), 0002 (session date and calendar), 0003 (code quality tooling), 0004 (GCP region) |
 | Machines | Linux laptop and Windows PC with WSL, both set up from the README |
 
 Not there yet: any production Python code (`src/`), tests, cloud resources (`terraform apply`), data in the cloud.
@@ -49,6 +49,7 @@ Not there yet: any production Python code (`src/`), tests, cloud resources (`ter
 | Notebook outputs: kept locally, stripped from commits, checked by CI | ADR 0003 |
 | Target: morning range % = (max high - min low) / open of the 9:30 bar, bars from 9:30 to 11:29 New York | Notebook 01 |
 | Unique keys: `bars_1m` (ts, instrument), `bars_1d` (date, instrument) | Notebook 02 |
+| GCP region: `us-central1` for the bucket and all BigQuery datasets | ADR 0004 |
 | Focus on NQ only, no ETF, no single stocks, independent of any trading platform | Project scope |
 
 ## Constraints
@@ -66,7 +67,6 @@ Chosen because the project exists to learn and show them:
 
 | Decision | When | Candidates (leads only) |
 | --- | --- | --- |
-| GCP region | Before `terraform apply` | `us-central1` (Cloud Storage free tier), EU region |
 | ^NDX and ^VXN source | Before v0.2 | yfinance, FRED |
 | Data contracts | v0.2 | pydantic, pandera, none |
 | Landing file format and layout | v0.2 | parquet by source and date |
@@ -83,7 +83,7 @@ Chosen because the project exists to learn and show them:
 
 | Version | Content | Status |
 | --- | --- | --- |
-| v0.1 | Repo, code quality and CI, Terraform for GCS and BigQuery, first ADRs | In progress: region ADR and `terraform apply` |
+| v0.1 | Repo, code quality and CI, Terraform for GCS and BigQuery, first ADRs | In progress: `terraform apply` |
 | v0.2 | First Python module: Databento extraction, `session_date`, tests (pytest, mypy), landing in GCS, idempotent bronze load | Next |
 | v0.3 | dbt silver and gold, dbt tests and docs | |
 | v0.4 | Airflow locally: daily DAG, retries, backfill | |
@@ -103,7 +103,8 @@ Chosen because the project exists to learn and show them:
 - [x] Terraform written: bucket and BigQuery datasets
 - [x] Second machine set up from the README
 - [x] GCP project created, billing linked, set as default
-- [ ] Region decided (ADR), `terraform plan` then `terraform apply`
+- [x] Region decided: `us-central1` (ADR 0004)
+- [ ] `terraform plan` then `terraform apply`
 - [ ] Budget alert and service account
 
 ## Phase 1: the pipeline
@@ -178,6 +179,7 @@ Chosen because the project exists to learn and show them:
 | 8 | Dec 3 to Dec 12 | GCP: gcloud, billing, project quota (blocked until Dec 11), project `nasdaq-premarket-pipeline` created and linked to billing | Done |
 | 9 | Dec 3 | Terraform: versions, variables, provider, bucket, datasets | Written, not applied |
 | - | Dec 12 | Second machine (WSL): tools, SSH key, repo, `.env`, Setup; this roadmap | Done |
+| 10 | Dec 12 | GCP region: `us-central1`, storage estimate including RAG (ADR 0004) | Done |
 
 ## Open questions
 
