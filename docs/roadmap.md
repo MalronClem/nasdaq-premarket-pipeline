@@ -30,12 +30,12 @@ What exists in the repo today:
 | Local infra | Postgres 18 with Docker Compose, named volume |
 | Data exploration | Notebooks 01, 02, 03: sessions, volume, target, rolls, long format, keys, calendar |
 | Code quality | ruff rules in `pyproject.toml`, pre-commit hooks, GitHub Actions CI (pre-commit + `nbstripout --verify`), green badge |
-| Infrastructure as code | `infra/terraform/`: versions, variables, google provider, landing bucket, 6 BigQuery datasets. Not applied yet |
+| Infrastructure as code | `infra/terraform/`: versions, variables, google provider, 4 APIs (Storage, BigQuery, Billing Budgets, Cloud Resource Manager), landing bucket, 6 BigQuery datasets, 2 € monthly budget alert. Applied from the WSL PC (local state, only there) |
 | GCP | Project `nasdaq-premarket-pipeline`, billing linked, default in gcloud on both machines |
 | Decisions | ADR 0001 (Databento), 0002 (session date and calendar), 0003 (code quality tooling), 0004 (GCP region) |
 | Machines | Linux laptop and Windows PC with WSL, both set up from the README |
 
-Not there yet: any production Python code (`src/`), tests, cloud resources (`terraform apply`), data in the cloud.
+Not there yet: any production Python code (`src/`), tests, data in the cloud.
 
 ## Decided
 
@@ -83,7 +83,7 @@ Chosen because the project exists to learn and show them:
 
 | Version | Content | Status |
 | --- | --- | --- |
-| v0.1 | Repo, code quality and CI, Terraform for GCS and BigQuery, first ADRs | In progress: `terraform apply` |
+| v0.1 | Repo, code quality and CI, Terraform for GCS and BigQuery, first ADRs | In progress: service account |
 | v0.2 | First Python module: Databento extraction, `session_date`, tests (pytest, mypy), landing in GCS, idempotent bronze load | Next |
 | v0.3 | dbt silver and gold, dbt tests and docs | |
 | v0.4 | Airflow locally: daily DAG, retries, backfill | |
@@ -104,8 +104,10 @@ Chosen because the project exists to learn and show them:
 - [x] Second machine set up from the README
 - [x] GCP project created, billing linked, set as default
 - [x] Region decided: `us-central1` (ADR 0004)
-- [ ] `terraform plan` then `terraform apply`
-- [ ] Budget alert and service account
+- [x] `terraform plan` then `terraform apply`: 2 APIs, bucket, 6 datasets
+- [x] Budget alert: 2 € per month, alerts at 50 %, 90 %, 100 % and 100 % forecasted (Terraform)
+- [ ] Service account
+- [ ] README first setup: ADC with `--no-launch-browser` on WSL, Cloud Resource Manager API enabled by hand once (Terraform needs it to manage APIs)
 
 ## Phase 1: the pipeline
 
@@ -177,9 +179,10 @@ Chosen because the project exists to learn and show them:
 | 6 | Dec 2 | Code quality: ruff, pre-commit, CI, badge | Done |
 | 7 | Dec 2 | ADRs 0002 and 0003 | Done |
 | 8 | Dec 3 to Dec 12 | GCP: gcloud, billing, project quota (blocked until Dec 11), project `nasdaq-premarket-pipeline` created and linked to billing | Done |
-| 9 | Dec 3 | Terraform: versions, variables, provider, bucket, datasets | Written, not applied |
+| 9 | Dec 3 to Dec 12 | Terraform: versions, variables, provider, APIs, bucket, datasets; ADC, `init`, `plan`, `apply` | Done |
 | - | Dec 12 | Second machine (WSL): tools, SSH key, repo, `.env`, Setup; this roadmap | Done |
 | 10 | Dec 12 | GCP region: `us-central1`, storage estimate including RAG (ADR 0004) | Done |
+| 11 | Dec 12 | Budget alert in Terraform: Billing Budgets API, quota project (`user_project_override`), `data` block, nested blocks | Done |
 
 ## Open questions
 
