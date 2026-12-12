@@ -8,3 +8,8 @@ scratch/
 *.tfstate
 *.tfstate.*
 *.tfvars
+
+# Claude Code (local only)
+CLAUDE.md
+CLAUDE.local.md
+.claude/
