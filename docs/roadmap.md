@@ -1,0 +1,204 @@
+# Roadmap: nasdaq-premarket-pipeline
+
+Reflects what is true and known today. Updated in the same commit as the work it describes.
+
+Last update: 2026-12-12
+
+## How to read this file
+
+- **Decided**: written in an ADR, backed by a test or by data
+- **Constraint**: imposed by the goal of the project (learn and show these tools)
+- **To decide**: chosen at the start of the phase that needs it, after learning the topic, then written in an ADR. Candidates listed here are only leads
+
+## Goal
+
+A **daily brief, every trading day, before the US open** (15:30 Paris, 14:30 during the DST gap weeks), built like a company data platform:
+
+- predicted morning range on Nasdaq 100 futures (NQ)
+- nearby round levels
+- macro events of the day
+- what the Fed (and later large companies) published
+
+Each phase must stand on its own, so the project has value before it is finished.
+
+## Current state
+
+What exists in the repo today:
+
+| Area | What is there |
+| --- | --- |
+| Local infra | Postgres 18 with Docker Compose, named volume |
+| Data exploration | Notebooks 01, 02, 03: sessions, volume, target, rolls, long format, keys, calendar |
+| Code quality | ruff rules in `pyproject.toml`, pre-commit hooks, GitHub Actions CI (pre-commit + `nbstripout --verify`), green badge |
+| Infrastructure as code | `infra/terraform/`: versions, variables, google provider, landing bucket, 6 BigQuery datasets. Not applied yet |
+| Decisions | ADR 0001 (Databento), 0002 (session date and calendar), 0003 (code quality tooling) |
+| Machines | Linux laptop and Windows PC with WSL, both set up from the README |
+
+Not there yet: any production Python code (`src/`), tests, GCP project, data in the cloud.
+
+## Decided
+
+| Decision | Reference |
+| --- | --- |
+| Main data source: Databento, continuous contract `NQ.v.0`, 1-minute bars | ADR 0001 |
+| yfinance only for the overnight minutes Databento does not have yet (~8 h delay) | ADR 0001 |
+| `session_date` = date of (New York time + 6h), session 18:00 to 17:00 New York | ADR 0002 |
+| Trading calendar: `CME Globex Equity` (`pandas_market_calendars`) | ADR 0002 |
+| ruff, pre-commit, GitHub Actions; pytest and mypy with the first module | ADR 0003 |
+| Notebook outputs: kept locally, stripped from commits, checked by CI | ADR 0003 |
+| Target: morning range % = (max high - min low) / open of the 9:30 bar, bars from 9:30 to 11:29 New York | Notebook 01 |
+| Unique keys: `bars_1m` (ts, instrument), `bars_1d` (date, instrument) | Notebook 02 |
+| Focus on NQ only, no ETF, no single stocks, independent of any trading platform | Project scope |
+
+## Constraints
+
+Chosen because the project exists to learn and show them:
+
+- **GCP**: BigQuery as warehouse, GCS as landing zone
+- **dbt** for transformations
+- **Airflow** for orchestration
+- **Terraform** for all cloud resources
+- **Docker** for local services
+- **uv** for Python, Git and GitHub with Conventional Commits
+
+## To decide
+
+| Decision | When | Candidates (leads only) |
+| --- | --- | --- |
+| GCP region | Before `terraform apply` | `us-central1` (Cloud Storage free tier), EU region |
+| ^NDX and ^VXN source | Before v0.2 | yfinance, FRED |
+| Data contracts | v0.2 | pydantic, pandera, none |
+| Landing file format and layout | v0.2 | parquet by source and date |
+| Terraform state location | v0.2 | local, GCS bucket |
+| Degraded Databento days | v0.2 | quality flag per day |
+| Airflow setup | v0.4 | official Docker Compose, Astro CLI |
+| Production hosting | v0.5 | Oracle Cloud free VM + k3s, a small cloud VM, local only |
+| Model and experiment tracking | Phase 2 | MLflow; models: gradient boosting, GARCH / HAR |
+| RAG stack: vector store, embeddings, LLM, chunking, evaluation | Phase 3 | To study at the start of phase 3 |
+| Brief delivery | Phase 4 | Telegram, e-mail, Discord |
+| Logging and alerting | v0.4 | structlog, Airflow callbacks |
+
+## Build order
+
+| Version | Content | Status |
+| --- | --- | --- |
+| v0.1 | Repo, code quality and CI, Terraform for GCS and BigQuery, first ADRs | In progress: GCP project and `terraform apply` |
+| v0.2 | First Python module: Databento extraction, `session_date`, tests (pytest, mypy), landing in GCS, idempotent bronze load | Next |
+| v0.3 | dbt silver and gold, dbt tests and docs | |
+| v0.4 | Airflow locally: daily DAG, retries, backfill | |
+| v0.5 | Production deployment and alerts: **the project goes on the CV** | |
+| v0.6 | Phase 2: model | |
+| v0.7 | Phase 3: RAG | |
+| v1.0 | Phase 4: daily brief in production | |
+
+## Phase 0: explore and decide
+
+- [x] Public GitHub repo, `.gitignore` and `.env.example` before the first commit
+- [x] Postgres 18 with Docker Compose and a named volume
+- [x] Main source chosen and tested: Databento (ADR 0001)
+- [x] Explore NQ, ^NDX, ^VXN: sessions, volume, target, rolls, long format, keys
+- [x] Trading calendar and `session_date` validated on data (ADR 0002)
+- [x] Code quality and CI (ADR 0003)
+- [x] Terraform written: bucket and BigQuery datasets
+- [x] Second machine set up from the README
+- [ ] GCP project created, billing linked, set as default
+- [ ] Region decided (ADR), `terraform plan` then `terraform apply`
+- [ ] Budget alert and service account
+
+## Phase 1: the pipeline
+
+**Need:** every day, the previous session lands in BigQuery, cleaned, tested, with one row per session ready for the model. Any day can be replayed without duplicates.
+
+**Steps known today:**
+
+1. Python package in `src/`: Databento extraction for a date or a period, long format
+2. `session_date` and its edge cases as the first pytest tests (Tue 16:59 NY to Nov 17, Tue 18:00 to Nov 18, Sun 18:00 to Nov 23)
+3. Raw files in the GCS landing bucket, never modified
+4. Bronze load in BigQuery, partitioned by date, reloading a day replaces its partition
+5. One-off history load (since 2010)
+6. dbt silver: types, timezone, `session_date`, roll and quality flags
+7. dbt gold: one row per session (morning range, gap, realized volatility)
+8. dbt tests: keys, price bounds, 1,380 bars per full session, freshness
+9. Airflow DAG: extract, load, dbt build, retries, backfill
+10. Production deployment and alerts (hosting to decide)
+
+**Done when:** the DAG runs 5 days in a row alone, a one-month backfill replays without duplicates, all tests pass, the README explains the architecture.
+
+## Phase 2: the model
+
+**Need:** predict the morning range before 9:30 New York, and know honestly whether it beats simple references.
+
+**Known today:**
+
+- Baselines to beat: yesterday's range, 20-session mean
+- Only data known before 9:30 New York (no leakage)
+- Walk-forward validation, never a random split
+- Every prediction compared to the actual in the evening
+
+**To decide at the start of the phase:** features, models, experiment tracking, how the daily prediction is served.
+
+**Done when:** a walk-forward table compares the model to the baselines. A model that does not beat them is written down and analyzed.
+
+## Phase 3: answers from official texts (RAG)
+
+**Need:** every morning, answer the same questions (is there a Fed publication today? has the tone changed?) from official documents, with cited sources, without manual work.
+
+**Known today:**
+
+- First source: the Fed (FOMC statements, minutes, speeches): free, public, scheduled
+- Second source: SEC EDGAR filings of the largest Nasdaq 100 companies: free public API
+- Financial news excluded for now (licensing)
+- Adding a source must mean adding one connector
+- Answers must be evaluated on a fixed question set
+
+**To decide at the start of the phase**, after a course on RAG: vector store, embedding model, LLM (API or local), chunking, evaluation method.
+
+**Done when:** the daily answers are generated alone, cite their sources, and have a measured score.
+
+## Phase 4: the daily brief
+
+**Need:** receive the brief every trading day before 15:30 Paris, correct across DST changes, and track predictions over time.
+
+**To decide:** delivery channel, format.
+
+**Done when:** the brief arrives every trading day for 2 weeks without any manual action.
+
+## Daily log
+
+| Day | Date | Content | Status |
+| --- | --- | --- | --- |
+| 1 | Nov 25 | Docker Compose: Postgres 18, named volume, `.env` | Done |
+| 2 | Nov 25 | Git and GitHub: `.gitignore`, `.env.example`, first push, SSH | Done |
+| 3 | Nov 26 | Data sources: Databento account, availability test, ADR 0001 | Done |
+| 4 | Nov 27 to Dec 1 | Exploration notebooks 01 and 02 | Done |
+| 5 | Dec 2 | Trading calendar and `session_date` (notebook 03) | Done |
+| 6 | Dec 2 | Code quality: ruff, pre-commit, CI, badge | Done |
+| 7 | Dec 2 | ADRs 0002 and 0003 | Done |
+| 8 | Dec 3 to now | GCP: gcloud, billing, project quota (blocked until Dec 11), project | In progress |
+| 9 | Dec 3 | Terraform: versions, variables, provider, bucket, datasets | Written, not applied |
+| - | Dec 12 | Second machine (WSL): tools, SSH key, repo, `.env`, Setup; this roadmap | Done |
+
+## Open questions
+
+| Question | When | How to decide |
+| --- | --- | --- |
+| Do night hours (1:00 to 9:29) help the model? | Phase 2 | Walk-forward ablation, night until 9:29 vs cut at 1:00. If equal, drop yfinance night minutes |
+| Does the yfinance vs Databento gap hurt predictions? | Phase 4 | Compare night features from both sources every day |
+| Exclude degraded days? | Phase 2 | Measure the error with and without them |
+
+## Schedule
+
+- CV milestone: v0.5. The GCP quota blocked the project from Dec 3 to Dec 11: expect about 10 days of delay on the initial plan (early January)
+- A few hours a day next to job applications, break at Christmas
+
+## Rules
+
+- **No tool without a need**: if I cannot explain why it is there, it does not go in
+- **Decide late, write it down**: a choice is made when it is needed, after learning the topic, in an ADR
+- **Leakage**: no feature uses data after 9:30 New York on the predicted day
+- **Secrets**: `.env` never committed, never printed
+- **Pinned versions**: tools, providers, images, never `latest`
+- **Never `.loc` on an exact minute**: a bar may not exist
+- **Two machines**: `git pull` when starting, `git push` when stopping
+- **Honest CV**: only finished versions
+- **Job search comes first**: one concept per day
