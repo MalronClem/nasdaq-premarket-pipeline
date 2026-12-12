@@ -31,10 +31,11 @@ What exists in the repo today:
 | Data exploration | Notebooks 01, 02, 03: sessions, volume, target, rolls, long format, keys, calendar |
 | Code quality | ruff rules in `pyproject.toml`, pre-commit hooks, GitHub Actions CI (pre-commit + `nbstripout --verify`), green badge |
 | Infrastructure as code | `infra/terraform/`: versions, variables, google provider, landing bucket, 6 BigQuery datasets. Not applied yet |
+| GCP | Project `nasdaq-premarket-pipeline`, billing linked, default in gcloud (Windows PC with WSL only so far) |
 | Decisions | ADR 0001 (Databento), 0002 (session date and calendar), 0003 (code quality tooling) |
 | Machines | Linux laptop and Windows PC with WSL, both set up from the README |
 
-Not there yet: any production Python code (`src/`), tests, GCP project, data in the cloud.
+Not there yet: any production Python code (`src/`), tests, cloud resources (`terraform apply`), data in the cloud.
 
 ## Decided
 
@@ -82,7 +83,7 @@ Chosen because the project exists to learn and show them:
 
 | Version | Content | Status |
 | --- | --- | --- |
-| v0.1 | Repo, code quality and CI, Terraform for GCS and BigQuery, first ADRs | In progress: GCP project and `terraform apply` |
+| v0.1 | Repo, code quality and CI, Terraform for GCS and BigQuery, first ADRs | In progress: region ADR and `terraform apply` |
 | v0.2 | First Python module: Databento extraction, `session_date`, tests (pytest, mypy), landing in GCS, idempotent bronze load | Next |
 | v0.3 | dbt silver and gold, dbt tests and docs | |
 | v0.4 | Airflow locally: daily DAG, retries, backfill | |
@@ -101,7 +102,7 @@ Chosen because the project exists to learn and show them:
 - [x] Code quality and CI (ADR 0003)
 - [x] Terraform written: bucket and BigQuery datasets
 - [x] Second machine set up from the README
-- [ ] GCP project created, billing linked, set as default
+- [x] GCP project created, billing linked, set as default
 - [ ] Region decided (ADR), `terraform plan` then `terraform apply`
 - [ ] Budget alert and service account
 
@@ -174,7 +175,7 @@ Chosen because the project exists to learn and show them:
 | 5 | Dec 2 | Trading calendar and `session_date` (notebook 03) | Done |
 | 6 | Dec 2 | Code quality: ruff, pre-commit, CI, badge | Done |
 | 7 | Dec 2 | ADRs 0002 and 0003 | Done |
-| 8 | Dec 3 to now | GCP: gcloud, billing, project quota (blocked until Dec 11), project | In progress |
+| 8 | Dec 3 to Dec 12 | GCP: gcloud, billing, project quota (blocked until Dec 11), project `nasdaq-premarket-pipeline` created and linked to billing | Done |
 | 9 | Dec 3 | Terraform: versions, variables, provider, bucket, datasets | Written, not applied |
 | - | Dec 12 | Second machine (WSL): tools, SSH key, repo, `.env`, Setup; this roadmap | Done |
 
