@@ -30,7 +30,7 @@ What exists in the repo today:
 | Local infra | Postgres 18 with Docker Compose, named volume |
 | Data exploration | Notebooks 01, 02, 03: sessions, volume, target, rolls, long format, keys, calendar |
 | Code quality | ruff rules in `pyproject.toml`, pre-commit hooks, GitHub Actions CI (pre-commit + `nbstripout --verify`), green badge |
-| Infrastructure as code | `infra/terraform/`: versions, variables, google provider, 5 APIs (Storage, BigQuery, Billing Budgets, Cloud Resource Manager, IAM), landing bucket, 6 BigQuery datasets, 2 € monthly budget alert, service account `loader` with 4 least privilege roles (create and read in the landing bucket, BigQuery jobs on the project, data editor on `bronze`). Applied from the WSL PC (local state, only there) |
+| Infrastructure as code | `infra/terraform/`: versions, variables, google provider, 5 APIs (Storage, BigQuery, Billing Budgets, Cloud Resource Manager, IAM), landing bucket, 6 BigQuery datasets, 2 € monthly budget alert, service account `loader` with 4 least privilege roles (create and read in the landing bucket, BigQuery jobs on the project, data editor on `bronze`). State in the GCS bucket `nasdaq-premarket-pipeline-tfstate` (versioned, created by hand), shared by both machines |
 | GCP | Project `nasdaq-premarket-pipeline`, billing linked, default in gcloud on both machines |
 | Decisions | ADR 0001 (Databento), 0002 (session date and calendar), 0003 (code quality tooling), 0004 (GCP region), 0005 (Terraform state) |
 | Machines | Linux laptop and Windows PC with WSL, both set up from the README |
@@ -109,6 +109,8 @@ Chosen because the project exists to learn and show them:
 - [x] Service account `loader` created with Terraform (IAM API, `depends_on`), no roles yet
 - [x] Roles for the service account, least privilege, `_member` bindings: `storage.objectCreator` and `storage.objectViewer` on `landing`, `bigquery.jobUser` on the project, `bigquery.dataEditor` on `bronze`
 - [x] README cloud setup: bootstrap (project, billing, Cloud Resource Manager API by hand), ADC with `--no-launch-browser` on WSL, `terraform.tfvars`, local state warning
+- [x] Terraform state moved to a GCS bucket (ADR 0005)
+- [ ] Test the remote state from the Linux laptop: `terraform init` then `plan` shows no changes
 
 ## Phase 1: the pipeline
 
@@ -186,6 +188,7 @@ Chosen because the project exists to learn and show them:
 | 11 | Dec 12 | Budget alert in Terraform: Billing Budgets API, quota project (`user_project_override`), `data` block, nested blocks | Done |
 | 12 | Dec 14 | Service account: why a robot identity, identity vs permissions, IAM API, `depends_on`, `terraform fmt`, `member` format, rename (`account_id` forces replacement); IAM roles: who, what, where, least privilege, `_member` vs `_binding` vs `_policy`, `for_each` key reference | Done |
 | 13 | Dec 14 | README cloud setup: bootstrap steps Terraform cannot do, reproducible from a clean machine | Done |
+| 14 | Dec 14 | Terraform remote state: what the state is, `gcs` backend, state bucket by hand, `init -migrate-state` (ADR 0005) | Done |
 
 ## Open questions
 

@@ -7,4 +7,9 @@ terraform {
       version = "~> 8.0"
     }
   }
+
+  backend "gcs" {
+    bucket = "nasdaq-premarket-pipeline-tfstate"
+    prefix = "terraform/state"
+  }
 }
