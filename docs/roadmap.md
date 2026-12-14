@@ -83,7 +83,7 @@ Chosen because the project exists to learn and show them:
 
 | Version | Content | Status |
 | --- | --- | --- |
-| v0.1 | Repo, code quality and CI, Terraform for GCS and BigQuery, first ADRs | In progress: README first setup |
+| v0.1 | Repo, code quality and CI, Terraform for GCS and BigQuery, first ADRs | Done |
 | v0.2 | First Python module: Databento extraction, `session_date`, tests (pytest, mypy), landing in GCS, idempotent bronze load | Next |
 | v0.3 | dbt silver and gold, dbt tests and docs | |
 | v0.4 | Airflow locally: daily DAG, retries, backfill | |
@@ -108,7 +108,7 @@ Chosen because the project exists to learn and show them:
 - [x] Budget alert: 2 € per month, alerts at 50 %, 90 %, 100 % and 100 % forecasted (Terraform)
 - [x] Service account `loader` created with Terraform (IAM API, `depends_on`), no roles yet
 - [x] Roles for the service account, least privilege, `_member` bindings: `storage.objectCreator` and `storage.objectViewer` on `landing`, `bigquery.jobUser` on the project, `bigquery.dataEditor` on `bronze`
-- [ ] README first setup: ADC with `--no-launch-browser` on WSL, Cloud Resource Manager API enabled by hand once (Terraform needs it to manage APIs)
+- [x] README cloud setup: bootstrap (project, billing, Cloud Resource Manager API by hand), ADC with `--no-launch-browser` on WSL, `terraform.tfvars`, local state warning
 
 ## Phase 1: the pipeline
 
@@ -185,6 +185,7 @@ Chosen because the project exists to learn and show them:
 | 10 | Dec 12 | GCP region: `us-central1`, storage estimate including RAG (ADR 0004) | Done |
 | 11 | Dec 12 | Budget alert in Terraform: Billing Budgets API, quota project (`user_project_override`), `data` block, nested blocks | Done |
 | 12 | Dec 14 | Service account: why a robot identity, identity vs permissions, IAM API, `depends_on`, `terraform fmt`, `member` format, rename (`account_id` forces replacement); IAM roles: who, what, where, least privilege, `_member` vs `_binding` vs `_policy`, `for_each` key reference | Done |
+| 13 | Dec 14 | README cloud setup: bootstrap steps Terraform cannot do, reproducible from a clean machine | Done |
 
 ## Open questions
 
