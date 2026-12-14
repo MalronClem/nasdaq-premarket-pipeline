@@ -40,7 +40,16 @@ gcloud config set project <PROJECT_ID>
 
 # Enable Cloud Resource Manager by hand: Terraform needs it to enable the other APIs
 gcloud services enable cloudresourcemanager.googleapis.com
+
+# Create the bucket for the Terraform state, outside Terraform so a destroy cannot delete it (ADR 0005)
+gcloud storage buckets create gs://<PROJECT_ID>-tfstate \
+  --location=us-central1 \
+  --uniform-bucket-level-access \
+  --public-access-prevention
+gcloud storage buckets update gs://<PROJECT_ID>-tfstate --versioning
 ```
+
+If you use your own project, also change the bucket name in the `backend "gcs"` block of `infra/terraform/versions.tf`: a backend block cannot read variables.
 
 ### 2. Credentials for Terraform
 
@@ -73,4 +82,4 @@ terraform apply
 
 This enables the APIs, then creates the landing bucket, the BigQuery datasets, the monthly budget alert and the `loader` service account with its least privilege roles.
 
-> **Terraform state is local.** `terraform.tfstate` is git-ignored and lives only on the machine that ran the first `apply`. Run Terraform from that machine only: on another one, Terraform would find no state and try to create everything again. Where to store the state is decided in v0.2.
+The Terraform state is stored in the `<PROJECT_ID>-tfstate` bucket, not on disk: Terraform can run from any machine set up with steps 2 and 3, and the bucket keeps the previous versions of the state.
