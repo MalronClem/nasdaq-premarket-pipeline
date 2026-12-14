@@ -32,7 +32,7 @@ What exists in the repo today:
 | Code quality | ruff rules in `pyproject.toml`, pre-commit hooks, GitHub Actions CI (pre-commit + `nbstripout --verify`), green badge |
 | Infrastructure as code | `infra/terraform/`: versions, variables, google provider, 5 APIs (Storage, BigQuery, Billing Budgets, Cloud Resource Manager, IAM), landing bucket, 6 BigQuery datasets, 2 € monthly budget alert, service account `loader` with 4 least privilege roles (create and read in the landing bucket, BigQuery jobs on the project, data editor on `bronze`). Applied from the WSL PC (local state, only there) |
 | GCP | Project `nasdaq-premarket-pipeline`, billing linked, default in gcloud on both machines |
-| Decisions | ADR 0001 (Databento), 0002 (session date and calendar), 0003 (code quality tooling), 0004 (GCP region) |
+| Decisions | ADR 0001 (Databento), 0002 (session date and calendar), 0003 (code quality tooling), 0004 (GCP region), 0005 (Terraform state) |
 | Machines | Linux laptop and Windows PC with WSL, both set up from the README |
 
 Not there yet: any production Python code (`src/`), tests, data in the cloud.
@@ -50,6 +50,7 @@ Not there yet: any production Python code (`src/`), tests, data in the cloud.
 | Target: morning range % = (max high - min low) / open of the 9:30 bar, bars from 9:30 to 11:29 New York | Notebook 01 |
 | Unique keys: `bars_1m` (ts, instrument), `bars_1d` (date, instrument) | Notebook 02 |
 | GCP region: `us-central1` for the bucket and all BigQuery datasets | ADR 0004 |
+| Terraform state: `gcs` backend, dedicated versioned bucket created by hand | ADR 0005 |
 | Focus on NQ only, no ETF, no single stocks, independent of any trading platform | Project scope |
 
 ## Constraints
@@ -70,7 +71,6 @@ Chosen because the project exists to learn and show them:
 | ^NDX and ^VXN source | Before v0.2 | yfinance, FRED |
 | Data contracts | v0.2 | pydantic, pandera, none |
 | Landing file format and layout | v0.2 | parquet by source and date |
-| Terraform state location | v0.2 | local, GCS bucket |
 | Degraded Databento days | v0.2 | quality flag per day |
 | Airflow setup | v0.4 | official Docker Compose, Astro CLI |
 | Production hosting | v0.5 | Oracle Cloud free VM + k3s, a small cloud VM, local only |
