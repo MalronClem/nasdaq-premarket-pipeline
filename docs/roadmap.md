@@ -2,7 +2,7 @@
 
 Reflects what is true and known today. Updated in the same commit as the work it describes.
 
-Last update: 2026-12-14
+Last update: 2026-12-15
 
 ## How to read this file
 
@@ -31,11 +31,12 @@ What exists in the repo today:
 | Data exploration | Notebooks 01, 02, 03: sessions, volume, target, rolls, long format, keys, calendar |
 | Code quality | ruff rules in `pyproject.toml`, pre-commit hooks, GitHub Actions CI (pre-commit + `nbstripout --verify`), green badge |
 | Infrastructure as code | `infra/terraform/`: versions, variables, google provider, 5 APIs (Storage, BigQuery, Billing Budgets, Cloud Resource Manager, IAM), landing bucket, 6 BigQuery datasets, 2 € monthly budget alert, service account `loader` with 4 least privilege roles (create and read in the landing bucket, BigQuery jobs on the project, data editor on `bronze`). State in the GCS bucket `nasdaq-premarket-pipeline-tfstate` (versioned, created by hand), shared by both machines |
+| Python package | `src/market_pipeline/`: `sessions.py` (`apply_session_date`, adds the `session_date` column), built with `uv_build`, installed in editable mode by `uv sync` |
 | GCP | Project `nasdaq-premarket-pipeline`, billing linked, default in gcloud on both machines |
 | Decisions | ADR 0001 (Databento), 0002 (session date and calendar), 0003 (code quality tooling), 0004 (GCP region), 0005 (Terraform state) |
 | Machines | Linux laptop and Windows PC with WSL, both set up from the README |
 
-Not there yet: any production Python code (`src/`), tests, data in the cloud.
+Not there yet: Databento extraction in the package, tests, data in the cloud.
 
 ## Decided
 
@@ -84,7 +85,7 @@ Chosen because the project exists to learn and show them:
 | Version | Content | Status |
 | --- | --- | --- |
 | v0.1 | Repo, code quality and CI, Terraform for GCS and BigQuery, first ADRs | Done |
-| v0.2 | First Python module: Databento extraction, `session_date`, tests (pytest, mypy), landing in GCS, idempotent bronze load | Next |
+| v0.2 | First Python module: Databento extraction, `session_date`, tests (pytest, mypy), landing in GCS, idempotent bronze load | In progress |
 | v0.3 | dbt silver and gold, dbt tests and docs | |
 | v0.4 | Airflow locally: daily DAG, retries, backfill | |
 | v0.5 | Production deployment and alerts: **the project goes on the CV** | |
@@ -189,6 +190,8 @@ Chosen because the project exists to learn and show them:
 | 12 | Dec 14 | Service account: why a robot identity, identity vs permissions, IAM API, `depends_on`, `terraform fmt`, `member` format, rename (`account_id` forces replacement); IAM roles: who, what, where, least privilege, `_member` vs `_binding` vs `_policy`, `for_each` key reference | Done |
 | 13 | Dec 14 | README cloud setup: bootstrap steps Terraform cannot do, reproducible from a clean machine | Done |
 | 14 | Dec 14 | Terraform remote state: what the state is, `gcs` backend, state bucket by hand, `init -migrate-state` (ADR 0005) | Done |
+| 15 | Dec 15 | Python package: how `import` finds code, `src/` layout, `[build-system]`, editable install | Done |
+| 16 | Dec 15 | First function: `apply_session_date` moved from notebook 03 to the package, edge cases checked by hand (no pytest yet) | Done |
 
 ## Open questions
 
