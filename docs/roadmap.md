@@ -31,8 +31,8 @@ What exists in the repo today:
 | Data exploration | Notebooks 01, 02, 03: sessions, volume, target, rolls, long format, keys, calendar |
 | Code quality | ruff rules in `pyproject.toml`, pre-commit hooks, GitHub Actions CI (pre-commit, `nbstripout --verify`, mypy, pytest), green badge |
 | Infrastructure as code | `infra/terraform/`: versions, variables, google provider, 5 APIs (Storage, BigQuery, Billing Budgets, Cloud Resource Manager, IAM), landing bucket, 6 BigQuery datasets, 2 € monthly budget alert, service account `loader` with 4 least privilege roles (create and read in the landing bucket, BigQuery jobs on the project, data editor on `bronze`). State in the GCS bucket `nasdaq-premarket-pipeline-tfstate` (versioned, created by hand), shared by both machines |
-| Python package | `src/market_pipeline/`: `sessions.py` (`apply_session_date`, adds the `session_date` column, rejects an index that is not a `DatetimeIndex`), types checked by mypy with `pandas-stubs`, built with `uv_build`, installed in editable mode by `uv sync` |
-| Tests | pytest, `tests/test_sessions.py`: 3 `session_date` cases with `parametrize` (Tue 16:59 NY to Nov 17, Tue 18:00 to Nov 18, Sun 18:00 to Nov 23), and a wrong index raises `TypeError`. Run in CI after mypy |
+| Python package | `src/market_pipeline/`: `sessions.py` (`apply_session_date`, adds the `session_date` column, rejects an index that is not a `DatetimeIndex`; `get_session_bounds`, start and end of a session), types checked by mypy with `pandas-stubs`, built with `uv_build`, installed in editable mode by `uv sync` |
+| Tests | pytest, `tests/test_sessions.py`: 3 `session_date` cases with `parametrize` (Tue 16:59 NY to Nov 17, Tue 18:00 to Nov 18, Sun 18:00 to Nov 23), and a wrong index raises `TypeError`; `get_session_bounds` in winter and summer time, and a wrong input raises `TypeError`. Run in CI after mypy |
 | GCP | Project `nasdaq-premarket-pipeline`, billing linked, default in gcloud on both machines |
 | Decisions | ADR 0001 (Databento), 0002 (session date and calendar), 0003 (code quality tooling), 0004 (GCP region), 0005 (Terraform state) |
 | Machines | Linux laptop and Windows PC with WSL, both set up from the README |
@@ -197,7 +197,8 @@ Chosen because the project exists to learn and show them:
 | 18 | Dec 16 | `parametrize`: one test, 3 cases on both sides of the session boundary, New York to UTC, checked that 2 cases fail without the 6h shift; ruff fixes on save in VS Code | Done |
 | 19 | Dec 16 | pytest in CI: empty machine on each push, exit codes, why `uv sync` makes the package importable. First run to check on GitHub after the push | Done |
 | 20 | Dec 16 | mypy: type annotations, static check vs execution, stubs, narrowing with `isinstance`, `TypeError` on a wrong index. mypy in CI | Done |
-| 21 | Dec 16 | Testing an error: `pytest.raises` with `match`, how to build a DataFrame (columns, index). Next: Databento extraction in the package | Done |
+| 21 | Dec 16 | Testing an error: `pytest.raises` with `match`, how to build a DataFrame (columns, index) | Done |
+| 22 | Dec 16 | `get_session_bounds`: previous day 18:00 to 17:00 New York, bounds vs last bar, time zone vs fixed offset, summer and winter cases; ingestion and brief are separate tasks. Next: Databento call in the package | Done |
 
 ## Open questions
 

@@ -33,3 +33,39 @@ def test_apply_session_date_invalid_index():
     df = pd.DataFrame(index=[1, 2, 3])  # Non-DatetimeIndex
     with pytest.raises(TypeError, match="DataFrame index must be a DatetimeIndex."):
         sessions.apply_session_date(df)
+
+
+@pytest.mark.parametrize(
+    "session_date, start, end",
+    [
+        (
+            dt.date(2026, 11, 17),
+            pd.Timestamp("2026-11-16 23:00:00", tz="UTC"),
+            pd.Timestamp("2026-11-17 22:00:00", tz="UTC"),
+        ),
+        (
+            dt.date(2026, 11, 18),
+            pd.Timestamp("2026-11-17 23:00:00", tz="UTC"),
+            pd.Timestamp("2026-11-18 22:00:00", tz="UTC"),
+        ),
+        (
+            dt.date(2026, 11, 23),
+            pd.Timestamp("2026-11-22 23:00:00", tz="UTC"),
+            pd.Timestamp("2026-11-23 22:00:00", tz="UTC"),
+        ),
+        (
+            dt.date(2026, 7, 14),
+            pd.Timestamp("2026-7-13 22:00:00", tz="UTC"),
+            pd.Timestamp("2026-7-14 21:00:00", tz="UTC"),
+        ),
+    ],
+)
+def test_get_session_bounds(session_date, start, end):
+    actual_start, actual_end = sessions.get_session_bounds(session_date)
+    assert actual_start == start
+    assert actual_end == end
+
+
+def test_get_session_bounds_invalid_input():
+    with pytest.raises(TypeError, match="Input must be a datetime.date."):
+        sessions.get_session_bounds("2026-11-17")  # Invalid input type
