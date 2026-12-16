@@ -29,15 +29,15 @@ What exists in the repo today:
 | --- | --- |
 | Local infra | Postgres 18 with Docker Compose, named volume |
 | Data exploration | Notebooks 01, 02, 03: sessions, volume, target, rolls, long format, keys, calendar |
-| Code quality | ruff rules in `pyproject.toml`, pre-commit hooks, GitHub Actions CI (pre-commit + `nbstripout --verify`), green badge |
+| Code quality | ruff rules in `pyproject.toml`, pre-commit hooks, GitHub Actions CI (pre-commit, `nbstripout --verify`, pytest), green badge |
 | Infrastructure as code | `infra/terraform/`: versions, variables, google provider, 5 APIs (Storage, BigQuery, Billing Budgets, Cloud Resource Manager, IAM), landing bucket, 6 BigQuery datasets, 2 € monthly budget alert, service account `loader` with 4 least privilege roles (create and read in the landing bucket, BigQuery jobs on the project, data editor on `bronze`). State in the GCS bucket `nasdaq-premarket-pipeline-tfstate` (versioned, created by hand), shared by both machines |
 | Python package | `src/market_pipeline/`: `sessions.py` (`apply_session_date`, adds the `session_date` column), built with `uv_build`, installed in editable mode by `uv sync` |
-| Tests | pytest, `tests/test_sessions.py`: 3 `session_date` cases with `parametrize` (Tue 16:59 NY to Nov 17, Tue 18:00 to Nov 18, Sun 18:00 to Nov 23). Run by hand, not in CI yet |
+| Tests | pytest, `tests/test_sessions.py`: 3 `session_date` cases with `parametrize` (Tue 16:59 NY to Nov 17, Tue 18:00 to Nov 18, Sun 18:00 to Nov 23). Run in CI after pre-commit |
 | GCP | Project `nasdaq-premarket-pipeline`, billing linked, default in gcloud on both machines |
 | Decisions | ADR 0001 (Databento), 0002 (session date and calendar), 0003 (code quality tooling), 0004 (GCP region), 0005 (Terraform state) |
 | Machines | Linux laptop and Windows PC with WSL, both set up from the README |
 
-Not there yet: Databento extraction in the package, pytest in CI, mypy, data in the cloud.
+Not there yet: Databento extraction in the package, mypy, data in the cloud.
 
 ## Decided
 
@@ -194,7 +194,8 @@ Chosen because the project exists to learn and show them:
 | 15 | Dec 15 | Python package: how `import` finds code, `src/` layout, `[build-system]`, editable install | Done |
 | 16 | Dec 15 | First function: `apply_session_date` moved from notebook 03 to the package, edge cases checked by hand (no pytest yet) | Done |
 | 17 | Dec 15 | First pytest test: arrange, act, assert, naive vs aware dates, hard-coded expected value, seeing the test fail. | Done |
-| 18 | Dec 16 | `parametrize`: one test, 3 cases on both sides of the session boundary, New York to UTC, checked that 2 cases fail without the 6h shift; ruff fixes on save in VS Code. Next: pytest in CI | Done |
+| 18 | Dec 16 | `parametrize`: one test, 3 cases on both sides of the session boundary, New York to UTC, checked that 2 cases fail without the 6h shift; ruff fixes on save in VS Code | Done |
+| 19 | Dec 16 | pytest in CI: empty machine on each push, exit codes, why `uv sync` makes the package importable. First run to check on GitHub after the push. Next: mypy | Done |
 
 ## Open questions
 
