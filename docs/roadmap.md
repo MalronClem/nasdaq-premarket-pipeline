@@ -32,12 +32,12 @@ What exists in the repo today:
 | Code quality | ruff rules in `pyproject.toml`, pre-commit hooks, GitHub Actions CI (pre-commit, `nbstripout --verify`, mypy, pytest), green badge |
 | Infrastructure as code | `infra/terraform/`: versions, variables, google provider, 5 APIs (Storage, BigQuery, Billing Budgets, Cloud Resource Manager, IAM), landing bucket, 6 BigQuery datasets, 2 € monthly budget alert, service account `loader` with 4 least privilege roles (create and read in the landing bucket, BigQuery jobs on the project, data editor on `bronze`). State in the GCS bucket `nasdaq-premarket-pipeline-tfstate` (versioned, created by hand), shared by both machines |
 | Python package | `src/market_pipeline/`: `sessions.py` (`apply_session_date`, adds the `session_date` column, rejects an index that is not a `DatetimeIndex`; `get_session_bounds`, start and end of a session), `extraction.py` (`get_session_cost` and `get_session_candles` for one session, client received as a parameter, not run on the real API yet), types checked by mypy with `pandas-stubs`, built with `uv_build`, installed in editable mode by `uv sync` |
-| Tests | pytest, `tests/test_sessions.py`: 3 `session_date` cases with `parametrize` (Tue 16:59 NY to Nov 17, Tue 18:00 to Nov 18, Sun 18:00 to Nov 23), and a wrong index raises `TypeError`; `get_session_bounds` in winter and summer time, and a wrong input raises `TypeError`. Run in CI after mypy |
+| Tests | pytest, `tests/test_sessions.py`: 3 `session_date` cases with `parametrize` (Tue 16:59 NY to Nov 17, Tue 18:00 to Nov 18, Sun 18:00 to Nov 23), and a wrong index raises `TypeError`; `get_session_bounds` in winter and summer time, and a wrong input raises `TypeError`. `tests/test_extraction.py`: both Databento requests checked with a fake client (`Mock`), no network, no key. Run in CI after mypy |
 | GCP | Project `nasdaq-premarket-pipeline`, billing linked, default in gcloud on both machines |
 | Decisions | ADR 0001 (Databento), 0002 (session date and calendar), 0003 (code quality tooling), 0004 (GCP region), 0005 (Terraform state) |
 | Machines | Linux laptop and Windows PC with WSL, both set up from the README |
 
-Not there yet: tests for the extraction, the script that runs it, data in the cloud.
+Not there yet: the script that runs the extraction, data in the cloud.
 
 ## Decided
 
@@ -199,7 +199,8 @@ Chosen because the project exists to learn and show them:
 | 20 | Dec 16 | mypy: type annotations, static check vs execution, stubs, narrowing with `isinstance`, `TypeError` on a wrong index. mypy in CI | Done |
 | 21 | Dec 16 | Testing an error: `pytest.raises` with `match`, how to build a DataFrame (columns, index) | Done |
 | 22 | Dec 16 | `get_session_bounds`: previous day 18:00 to 17:00 New York, bounds vs last bar, time zone vs fixed offset, summer and winter cases; ingestion and brief are separate tasks | Done |
-| 23 | Dec 16 | Databento extraction: cost check before download, shared constants, tuple vs string, code run at import, dependency injection (client as a parameter, the key stays out of the functions). Next: test with a fake client | Done |
+| 23 | Dec 16 | Databento extraction: cost check before download, shared constants, tuple vs string, code run at import, dependency injection (client as a parameter, the key stays out of the functions) | Done |
+| 24 | Dec 16 | Fake client with `Mock`: `return_value`, chained calls, `call_args.kwargs` to check the request. Next: script that reads the key and runs the extraction for one session | Done |
 
 ## Open questions
 
