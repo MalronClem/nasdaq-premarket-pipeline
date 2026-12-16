@@ -27,3 +27,9 @@ def test_apply_session_date(utc_date, expected):
     df = pd.DataFrame(index=pd.to_datetime([utc_date], utc=True))
     result = sessions.apply_session_date(df)
     assert result["session_date"].iloc[0] == expected
+
+
+def test_apply_session_date_invalid_index():
+    df = pd.DataFrame(index=[1, 2, 3])  # Non-DatetimeIndex
+    with pytest.raises(TypeError, match="DataFrame index must be a DatetimeIndex."):
+        sessions.apply_session_date(df)
