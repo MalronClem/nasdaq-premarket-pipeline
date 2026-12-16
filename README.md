@@ -4,7 +4,7 @@
 
 Daily pipeline that collects Nasdaq 100 market data and produces a pre-market brief before the US open.
 
-Status: work in progress. Cloud infrastructure is in place (GCS, BigQuery, IAM, budget alert, all with Terraform). Next: the first Python module, Databento extraction.
+Status: work in progress. Cloud infrastructure is in place (GCS, BigQuery, IAM, budget alert, all with Terraform), and the Python package can request one trading session from Databento, with tests and type checks in CI. Next: landing the raw files in GCS, then loading them into BigQuery.
 
 ## Setup
 
