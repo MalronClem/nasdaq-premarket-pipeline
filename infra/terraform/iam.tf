@@ -28,3 +28,9 @@ resource "google_bigquery_dataset_iam_member" "loader_bronze_data_editor" {
   role       = "roles/bigquery.dataEditor"
   member     = google_service_account.loader.member
 }
+
+resource "google_service_account_iam_member" "impersonator_loader_token_creator" {
+  service_account_id = google_service_account.loader.name
+  role               = "roles/iam.serviceAccountTokenCreator"
+  member             = "user:${var.impersonator_loader_email}"
+}

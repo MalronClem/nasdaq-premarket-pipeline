@@ -1,2 +1,3 @@
-project_id         = "<PROJECT_ID>"
-billing_account_id = "<BILLING_ACCOUNT_ID>"
+project_id                = "<PROJECT_ID>"
+billing_account_id        = "<BILLING_ACCOUNT_ID>"
+impersonator_loader_email = "<IMPERSONATOR_LOADER_EMAIL>"

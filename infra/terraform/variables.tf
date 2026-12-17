@@ -13,3 +13,8 @@ variable "billing_account_id" {
   description = "The billing account ID to use for the Google Cloud resources"
   type        = string
 }
+
+variable "impersonator_loader_email" {
+  description = "Email of the user allowed to impersonate the loader service account"
+  type        = string
+}
