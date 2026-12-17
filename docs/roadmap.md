@@ -35,7 +35,7 @@ What exists in the repo today:
 | Scripts | `scripts/extract_session.py`: reads the key from `.env`, stops with exit code 1 if the cost is above a maximum, downloads one session from the real Databento API. Code in `main()` behind `if __name__ == "__main__"` |
 | Tests | pytest, `tests/test_sessions.py`: 3 `session_date` cases with `parametrize` (Tue 16:59 NY to Nov 17, Tue 18:00 to Nov 18, Sun 18:00 to Nov 23), and a wrong index raises `TypeError`; `get_session_bounds` in winter and summer time, and a wrong input raises `TypeError`. `tests/test_extraction.py`: both Databento requests checked with a fake client (`Mock`), no network, no key. Run in CI after mypy |
 | GCP | Project `nasdaq-premarket-pipeline`, billing linked, default in gcloud on both machines |
-| Decisions | ADR 0001 (Databento), 0002 (session date and calendar), 0003 (code quality tooling), 0004 (GCP region), 0005 (Terraform state) |
+| Decisions | ADR 0001 (Databento), 0002 (session date and calendar), 0003 (code quality tooling), 0004 (GCP region), 0005 (Terraform state), 0006 (landing format and layout) |
 | Machines | Linux laptop and Windows PC with WSL, both set up from the README |
 
 Not there yet: data in the cloud.
@@ -54,6 +54,7 @@ Not there yet: data in the cloud.
 | Unique keys: `bars_1m` (ts, instrument), `bars_1d` (date, instrument) | Notebook 02 |
 | GCP region: `us-central1` for the bucket and all BigQuery datasets | ADR 0004 |
 | Terraform state: `gcs` backend, dedicated versioned bucket created by hand | ADR 0005 |
+| Landing: Parquet, path `<source>/<schema>/<instrument>/<session_date>.parquet` | ADR 0006 |
 | Focus on NQ only, no ETF, no single stocks, independent of any trading platform | Project scope |
 
 ## Constraints
@@ -73,7 +74,6 @@ Chosen because the project exists to learn and show them:
 | --- | --- | --- |
 | ^NDX and ^VXN source | Before v0.2 | yfinance, FRED |
 | Data contracts | v0.2 | pydantic, pandera, none |
-| Landing file format and layout | v0.2 | parquet by source and date |
 | Degraded Databento days | v0.2 | quality flag per day |
 | Airflow setup | v0.4 | official Docker Compose, Astro CLI |
 | Production hosting | v0.5 | Oracle Cloud free VM + k3s, a small cloud VM, local only |
@@ -204,6 +204,7 @@ Chosen because the project exists to learn and show them:
 | 24 | Dec 16 | Fake client with `Mock`: `return_value`, chained calls, `call_args.kwargs` to check the request. Next: script that reads the key and runs the extraction for one session | Done |
 | - | Dec 17 | Remote state checked from the Linux laptop: missing `terraform.tfvars` (git-ignored) caught, then `plan` shows no changes | Done |
 | 25 | Dec 17 | Extraction script: `scripts/` vs `src/` (code run vs code imported), thin entry point, importing runs the file, `__name__` and `main()`, cost check that decides, first real download (Nov 17 session, $0.005): 1,380 bars, 18:00 to 16:59 New York. Errors: catch only to react, let them rise in the package, exit codes (`print` in `except` gives a false 0), cost guard stops with `sys.exit(message)` | Done |
+| 26 | Dec 17 | Landing format and layout: CSV loses types, time zone and index, Parquet keeps them; GCS has no folders, only prefixes; path order follows how data is loaded (ADR 0006) | Done |
 
 ## Open questions
 
