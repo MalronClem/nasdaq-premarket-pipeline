@@ -2,7 +2,7 @@
 
 Reflects what is true and known today. Updated in the same commit as the work it describes.
 
-Last update: 2026-12-16
+Last update: 2026-12-17
 
 ## How to read this file
 
@@ -112,7 +112,7 @@ Chosen because the project exists to learn and show them:
 - [x] Roles for the service account, least privilege, `_member` bindings: `storage.objectCreator` and `storage.objectViewer` on `landing`, `bigquery.jobUser` on the project, `bigquery.dataEditor` on `bronze`
 - [x] README cloud setup: bootstrap (project, billing, Cloud Resource Manager API by hand), ADC with `--no-launch-browser` on WSL, `terraform.tfvars`, local state warning
 - [x] Terraform state moved to a GCS bucket (ADR 0005)
-- [ ] Test the remote state from the Linux laptop: `terraform init` then `plan` shows no changes
+- [x] Test the remote state from the Linux laptop: `terraform init` then `plan` shows no changes
 
 ## Phase 1: the pipeline
 
@@ -201,6 +201,7 @@ Chosen because the project exists to learn and show them:
 | 22 | Dec 16 | `get_session_bounds`: previous day 18:00 to 17:00 New York, bounds vs last bar, time zone vs fixed offset, summer and winter cases; ingestion and brief are separate tasks | Done |
 | 23 | Dec 16 | Databento extraction: cost check before download, shared constants, tuple vs string, code run at import, dependency injection (client as a parameter, the key stays out of the functions) | Done |
 | 24 | Dec 16 | Fake client with `Mock`: `return_value`, chained calls, `call_args.kwargs` to check the request. Next: script that reads the key and runs the extraction for one session | Done |
+| - | Dec 17 | Remote state checked from the Linux laptop: missing `terraform.tfvars` (git-ignored) caught, then `plan` shows no changes | Done |
 
 ## Open questions
 
