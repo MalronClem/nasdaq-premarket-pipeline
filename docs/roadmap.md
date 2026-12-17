@@ -31,13 +31,14 @@ What exists in the repo today:
 | Data exploration | Notebooks 01, 02, 03: sessions, volume, target, rolls, long format, keys, calendar |
 | Code quality | ruff rules in `pyproject.toml`, pre-commit hooks, GitHub Actions CI (pre-commit, `nbstripout --verify`, mypy, pytest), green badge |
 | Infrastructure as code | `infra/terraform/`: versions, variables, google provider, 5 APIs (Storage, BigQuery, Billing Budgets, Cloud Resource Manager, IAM), landing bucket, 6 BigQuery datasets, 2 € monthly budget alert, service account `loader` with 4 least privilege roles (create and read in the landing bucket, BigQuery jobs on the project, data editor on `bronze`). State in the GCS bucket `nasdaq-premarket-pipeline-tfstate` (versioned, created by hand), shared by both machines |
-| Python package | `src/market_pipeline/`: `sessions.py` (`apply_session_date`, adds the `session_date` column, rejects an index that is not a `DatetimeIndex`; `get_session_bounds`, start and end of a session), `extraction.py` (`get_session_cost` and `get_session_candles` for one session, client received as a parameter, not run on the real API yet), types checked by mypy with `pandas-stubs`, built with `uv_build`, installed in editable mode by `uv sync` |
+| Python package | `src/market_pipeline/`: `sessions.py` (`apply_session_date`, adds the `session_date` column, rejects an index that is not a `DatetimeIndex`; `get_session_bounds`, start and end of a session), `extraction.py` (`get_session_cost` and `get_session_candles` for one session, client received as a parameter, run on the real API: one session costs about $0.005), types checked by mypy with `pandas-stubs`, built with `uv_build`, installed in editable mode by `uv sync` |
+| Scripts | `scripts/extract_session.py`: reads the key from `.env`, stops with exit code 1 if the cost is above a maximum, downloads one session from the real Databento API. Code in `main()` behind `if __name__ == "__main__"` |
 | Tests | pytest, `tests/test_sessions.py`: 3 `session_date` cases with `parametrize` (Tue 16:59 NY to Nov 17, Tue 18:00 to Nov 18, Sun 18:00 to Nov 23), and a wrong index raises `TypeError`; `get_session_bounds` in winter and summer time, and a wrong input raises `TypeError`. `tests/test_extraction.py`: both Databento requests checked with a fake client (`Mock`), no network, no key. Run in CI after mypy |
 | GCP | Project `nasdaq-premarket-pipeline`, billing linked, default in gcloud on both machines |
 | Decisions | ADR 0001 (Databento), 0002 (session date and calendar), 0003 (code quality tooling), 0004 (GCP region), 0005 (Terraform state) |
 | Machines | Linux laptop and Windows PC with WSL, both set up from the README |
 
-Not there yet: the script that runs the extraction, data in the cloud.
+Not there yet: data in the cloud.
 
 ## Decided
 
@@ -202,6 +203,7 @@ Chosen because the project exists to learn and show them:
 | 23 | Dec 16 | Databento extraction: cost check before download, shared constants, tuple vs string, code run at import, dependency injection (client as a parameter, the key stays out of the functions) | Done |
 | 24 | Dec 16 | Fake client with `Mock`: `return_value`, chained calls, `call_args.kwargs` to check the request. Next: script that reads the key and runs the extraction for one session | Done |
 | - | Dec 17 | Remote state checked from the Linux laptop: missing `terraform.tfvars` (git-ignored) caught, then `plan` shows no changes | Done |
+| 25 | Dec 17 | Extraction script: `scripts/` vs `src/` (code run vs code imported), thin entry point, importing runs the file, `__name__` and `main()`, cost check that decides, first real download (Nov 17 session, $0.005): 1,380 bars, 18:00 to 16:59 New York. Errors: catch only to react, let them rise in the package, exit codes (`print` in `except` gives a false 0), cost guard stops with `sys.exit(message)` | Done |
 
 ## Open questions
 
