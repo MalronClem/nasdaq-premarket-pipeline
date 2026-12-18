@@ -2,7 +2,7 @@
 
 Reflects what is true and known today. Updated in the same commit as the work it describes.
 
-Last update: 2026-12-17
+Last update: 2026-12-18
 
 ## How to read this file
 
@@ -206,6 +206,7 @@ Chosen because the project exists to learn and show them:
 | 25 | Dec 17 | Extraction script: `scripts/` vs `src/` (code run vs code imported), thin entry point, importing runs the file, `__name__` and `main()`, cost check that decides, first real download (Nov 17 session, $0.005): 1,380 bars, 18:00 to 16:59 New York. Errors: catch only to react, let them rise in the package, exit codes (`print` in `except` gives a false 0), cost guard stops with `sys.exit(message)` | Done |
 | 26 | Dec 17 | Landing format and layout: CSV loses types, time zone and index, Parquet keeps them; GCS has no folders, only prefixes; path order follows how data is loaded (ADR 0006) | Done |
 | 27 | Dec 17 | Impersonation: test locally with the exact rights of `loader`, ADC finds the identity outside the code, role on the service account itself (not the project), IAM Credentials API, `"user:${var...}"`, variables are not resources. Next: ADC as `loader` for scripts without breaking Terraform (which also reads ADC), then upload to `landing` | Done |
+| 28 | Dec 18 | Impersonation in code: the ADC file (one pocket read by Terraform and Python, `refresh_token` instead of a password), why not change the global ADC, source vs target identity, scopes vs roles, `google-cloud-storage` added. Checked: `loader` lists `landing` (empty) and gets a 403 on `tfstate`, the error names `loader`. Next: move the credentials to the script and upload the Parquet to `landing` | Done |
 
 ## Open questions
 
