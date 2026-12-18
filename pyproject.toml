@@ -35,3 +35,8 @@ select = ["E", "W", "F", "I", "B", "UP", "S", "PD"]
 [build-system]
 requires=["uv_build>=0.13.14,<0.14"]
 build-backend="uv_build"
+
+
+[[tool.mypy.overrides]]
+module = ["google.cloud.*"]
+ignore_missing_imports = true

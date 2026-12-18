@@ -1,8 +1,10 @@
 import datetime as dt
+from unittest.mock import Mock
 
+import pandas as pd
 import pytest
 
-from market_pipeline.landing import build_landing_path
+from market_pipeline.landing import build_landing_path, upload_to_landing
 
 
 @pytest.mark.parametrize(
@@ -37,3 +39,19 @@ def test_build_landing_path_rejects_non_date():
 def test_build_landing_path_rejects_datetime():
     with pytest.raises(TypeError, match="not a datetime"):
         build_landing_path("databento", "ohlcv-1m", "nq", dt.datetime(2026, 12, 17))
+
+
+def test_upload_to_landing():
+    client = Mock()
+    bucket = client.bucket.return_value
+    blob = bucket.blob.return_value
+    bucket_name = "test-bucket"
+    path = "databento/ohlcv-1m/nq/2026-12-17.parquet"
+    df = pd.DataFrame({"open": [1], "close": [2]})
+
+    upload_to_landing(client, bucket_name, path, df)
+
+    client.bucket.assert_called_once_with(bucket_name)
+    bucket.blob.assert_called_once_with(path)
+    sent_bytes = blob.upload_from_string.call_args.args[0]
+    assert sent_bytes.startswith(b"PAR1")
