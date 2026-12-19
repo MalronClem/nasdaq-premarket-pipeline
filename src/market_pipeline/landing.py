@@ -19,3 +19,9 @@ def upload_to_landing(
     bucket = client.bucket(bucket_name)
     blob = bucket.blob(path)
     blob.upload_from_string(parquet_bytes)
+
+
+def is_already_uploaded(client: storage.Client, bucket_name: str, path: str) -> bool:
+    bucket = client.bucket(bucket_name)
+    blob = bucket.blob(path)
+    return blob.exists()

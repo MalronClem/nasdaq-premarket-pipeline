@@ -4,7 +4,7 @@ from unittest.mock import Mock
 import pandas as pd
 import pytest
 
-from market_pipeline.landing import build_landing_path, upload_to_landing
+from market_pipeline.landing import build_landing_path, is_already_uploaded, upload_to_landing
 
 
 @pytest.mark.parametrize(
@@ -55,3 +55,29 @@ def test_upload_to_landing():
     bucket.blob.assert_called_once_with(path)
     sent_bytes = blob.upload_from_string.call_args.args[0]
     assert sent_bytes.startswith(b"PAR1")
+
+
+@pytest.mark.parametrize(
+    "value, expected",
+    [
+        (
+            True,
+            True,
+        ),
+        (
+            False,
+            False,
+        ),
+    ],
+)
+def test_is_already_uploaded(value, expected):
+    client = Mock()
+    bucket = client.bucket.return_value
+    blob = bucket.blob.return_value
+    blob.exists.return_value = value
+    bucket_name = "test-bucket"
+    path = "databento/ohlcv-1m/nq/2026-12-17.parquet"
+
+    result = is_already_uploaded(client, bucket_name, path)
+
+    assert result is expected
