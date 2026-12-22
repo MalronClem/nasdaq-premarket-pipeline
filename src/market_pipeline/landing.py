@@ -1,4 +1,5 @@
 import datetime as dt
+import io
 
 import pandas as pd
 from google.cloud import storage
@@ -25,3 +26,14 @@ def is_already_uploaded(client: storage.Client, bucket_name: str, path: str) -> 
     bucket = client.bucket(bucket_name)
     blob = bucket.blob(path)
     return blob.exists()
+
+
+def read_blob_from_landing(
+    client: storage.Client, bucket_name: str, blob_name: str
+) -> pd.DataFrame:
+    bucket = client.bucket(bucket_name)
+    blob = bucket.blob(blob_name)
+    content = blob.download_as_bytes()
+    buffer = io.BytesIO(content)
+    df = pd.read_parquet(buffer)
+    return df
