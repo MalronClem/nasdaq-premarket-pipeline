@@ -1,8 +1,10 @@
 import datetime as dt
+from unittest.mock import Mock
 
+import pandas as pd
 import pytest
 
-from market_pipeline.bronze import build_address
+from market_pipeline.bronze import build_address, load_to_bronze
 
 
 @pytest.mark.parametrize(
@@ -28,11 +30,30 @@ def test_build_address(date, expected):
     assert result == address
 
 
-def test_build_landing_path_rejects_non_date():
+def test_build_address_rejects_non_date():
     with pytest.raises(TypeError, match="must be a date"):
         build_address("bronze", "databento_ohlcv_1m", "2026-12-17")
 
 
-def test_build_landing_path_rejects_datetime():
+def test_build_address_rejects_datetime():
     with pytest.raises(TypeError, match="not a datetime"):
         build_address("bronze", "databento_ohlcv_1m", dt.datetime(2026, 12, 17))
+
+
+def test_load_to_bronze():
+    client = Mock()
+    dataset = "bronze"
+    table = "databento_ohlcv_1m"
+    session_date = dt.date(2026, 11, 17)
+    df = pd.DataFrame({"open": [1], "close": [2]})
+    address = "bronze.databento_ohlcv_1m$20261117"
+    write_disposition = "WRITE_TRUNCATE"
+    job = client.load_table_from_dataframe.return_value
+
+    load_to_bronze(client, dataset, table, session_date, df)
+
+    load_call = client.load_table_from_dataframe.call_args
+    job_config = load_call.kwargs["job_config"]
+    assert load_call.args[1] == address
+    assert job_config.write_disposition == write_disposition
+    job.result.assert_called_once()

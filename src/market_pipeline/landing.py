@@ -1,8 +1,8 @@
 import datetime as dt
 import io
 
+import google.cloud.storage as storage
 import pandas as pd
-from google.cloud import storage
 
 
 def build_landing_path(source: str, schema: str, instrument: str, session_date: dt.date) -> str:
