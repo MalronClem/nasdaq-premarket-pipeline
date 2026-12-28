@@ -1,6 +1,7 @@
 import datetime as dt
 
 import pandas as pd
+import pandas_market_calendars as mcal
 
 
 def apply_session_date(df: pd.DataFrame) -> pd.DataFrame:
@@ -20,3 +21,9 @@ def get_session_bounds(session_date: dt.date) -> tuple[pd.Timestamp, pd.Timestam
     start = midnight - pd.Timedelta(hours=6)
     end = midnight + pd.Timedelta(hours=17)
     return start, end
+
+
+def get_session_dates(start: dt.date, end: dt.date) -> list[dt.date]:
+    calendar = mcal.get_calendar("CME Globex Equity")
+    schedule = calendar.schedule(start, end)
+    return list(schedule.index.date)

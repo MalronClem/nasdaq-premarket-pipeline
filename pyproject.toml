@@ -39,5 +39,5 @@ build-backend="uv_build"
 
 
 [[tool.mypy.overrides]]
-module = ["google.cloud.*"]
+module = ["google.cloud.*","pandas_market_calendars"]
 ignore_missing_imports = true
