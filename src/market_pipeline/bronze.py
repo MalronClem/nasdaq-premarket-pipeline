@@ -21,7 +21,10 @@ def load_to_bronze(
     df: pd.DataFrame,
 ) -> None:
     partition_id = build_address(dataset, table, session_date)
-    job_config = bigquery.LoadJobConfig(write_disposition=bigquery.WriteDisposition.WRITE_TRUNCATE)
+    schema = client.get_table(f"{dataset}.{table}").schema
+    job_config = bigquery.LoadJobConfig(
+        write_disposition=bigquery.WriteDisposition.WRITE_TRUNCATE, schema=schema
+    )
     job = client.load_table_from_dataframe(
         df,
         partition_id,

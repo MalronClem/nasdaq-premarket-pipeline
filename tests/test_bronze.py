@@ -3,6 +3,7 @@ from unittest.mock import Mock
 
 import pandas as pd
 import pytest
+from google.cloud import bigquery
 
 from market_pipeline.bronze import build_address, load_to_bronze
 
@@ -49,6 +50,11 @@ def test_load_to_bronze():
     address = "bronze.databento_ohlcv_1m$20261117"
     write_disposition = "WRITE_TRUNCATE"
     job = client.load_table_from_dataframe.return_value
+    table_schema = [
+        bigquery.SchemaField("open", "FLOAT64", mode="REQUIRED"),
+        bigquery.SchemaField("close", "FLOAT64", mode="REQUIRED"),
+    ]
+    client.get_table.return_value.schema = table_schema
 
     load_to_bronze(client, dataset, table, session_date, df)
 
@@ -56,4 +62,5 @@ def test_load_to_bronze():
     job_config = load_call.kwargs["job_config"]
     assert load_call.args[1] == address
     assert job_config.write_disposition == write_disposition
+    assert job_config.schema == table_schema
     job.result.assert_called_once()
