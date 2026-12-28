@@ -1,3 +1,4 @@
+import argparse
 import datetime as dt
 import os
 import sys
@@ -17,8 +18,6 @@ NB_CANDLES_PER_SESSION = 1380
 INSTRUMENT = "nq"
 SOURCE = "databento"
 BUCKET_NAME = "nasdaq-premarket-pipeline-landing"
-
-START_DATE, END_DATE = dt.date(2026, 11, 17), dt.date(2026, 12, 27)
 
 
 def creating_db_client() -> db.Historical:
@@ -55,9 +54,13 @@ def process_session(db_client, gcs_client, session_date):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("start_date", type=dt.date.fromisoformat)
+    parser.add_argument("end_date", type=dt.date.fromisoformat)
+    args = parser.parse_args()
     gcs_client = creating_gcs_client()
     db_client = creating_db_client()
-    dates_list = get_session_dates(START_DATE, END_DATE)
+    dates_list = get_session_dates(args.start_date, args.end_date)
 
     for date in dates_list:
         process_session(db_client, gcs_client, date)

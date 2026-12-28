@@ -1,3 +1,4 @@
+import argparse
 import datetime as dt
 
 import google.auth
@@ -47,9 +48,13 @@ def process_session(gcs_client, bq_client, session_date):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("start_date", type=dt.date.fromisoformat)
+    parser.add_argument("end_date", type=dt.date.fromisoformat)
+    args = parser.parse_args()
     gcs_client = creating_gcs_client()
     bq_client = creating_bigquery_client()
-    dates_list = get_session_dates(START_DATE, END_DATE)
+    dates_list = get_session_dates(args.start_date, args.end_date)
 
     for date in dates_list:
         process_session(gcs_client, bq_client, date)
