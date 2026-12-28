@@ -10,7 +10,6 @@ from market_pipeline.extraction import SCHEMA
 from market_pipeline.landing import build_landing_path, read_blob_from_landing
 from market_pipeline.sessions import apply_session_date, get_session_dates
 
-START_DATE, END_DATE = dt.date(2026, 11, 17), dt.date(2026, 12, 27)
 INSTRUMENT = "nq"
 SOURCE = "databento"
 BUCKET_NAME = "nasdaq-premarket-pipeline-landing"

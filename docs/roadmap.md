@@ -73,9 +73,9 @@ Chosen because the project exists to learn and show them:
 
 | Decision | When | Candidates (leads only) |
 | --- | --- | --- |
-| ^NDX and ^VXN source | Before v0.2 | yfinance, FRED |
-| Data contracts | v0.2 | pydantic, pandera, none |
-| Degraded Databento days | v0.2 | quality flag per day |
+| ^NDX and ^VXN source | Phase 2 | yfinance, FRED |
+| Data contracts | v0.3 | pydantic, pandera, none |
+| Degraded Databento days | v0.3 | quality flag per day |
 | Airflow setup | v0.4 | official Docker Compose, Astro CLI |
 | Production hosting | v0.5 | Oracle Cloud free VM + k3s, a small cloud VM, local only |
 | Model and experiment tracking | Phase 2 | MLflow; models: gradient boosting, GARCH / HAR |
@@ -88,8 +88,8 @@ Chosen because the project exists to learn and show them:
 | Version | Content | Status |
 | --- | --- | --- |
 | v0.1 | Repo, code quality and CI, Terraform for GCS and BigQuery, first ADRs | Done |
-| v0.2 | First Python module: Databento extraction, `session_date`, tests (pytest, mypy), landing in GCS, idempotent bronze load | In progress |
-| v0.3 | dbt silver and gold, dbt tests and docs | |
+| v0.2 | First Python module: Databento extraction, `session_date`, tests (pytest, mypy), landing in GCS, idempotent bronze load | Done |
+| v0.3 | dbt silver and gold, dbt tests and docs | In progress |
 | v0.4 | Airflow locally: daily DAG, retries, backfill | |
 | v0.5 | Production deployment and alerts: **the project goes on the CV** | |
 | v0.6 | Phase 2: model | |
@@ -126,12 +126,11 @@ Chosen because the project exists to learn and show them:
 2. [x] `session_date` and its edge cases as the first pytest tests (Tue 16:59 NY to Nov 17, Tue 18:00 to Nov 18, Sun 18:00 to Nov 23)
 3. [x] Raw files in the GCS landing bucket, never modified
 4. [x] Bronze load in BigQuery, partitioned by date, reloading a day replaces its partition
-5. [ ] One-off history load (since 2010)
-6. [ ] dbt silver: types, timezone, `session_date`, roll and quality flags
-7. [ ] dbt gold: one row per session (morning range, gap, realized volatility)
-8. [ ] dbt tests: keys, price bounds, 1,380 bars per full session, freshness
-9. [ ] Airflow DAG: extract, load, dbt build, retries, backfill
-10. [ ] Production deployment and alerts (hosting to decide)
+5. [ ] dbt silver: types, timezone, `session_date`, roll and quality flags
+6. [ ] dbt gold: one row per session (morning range, gap, realized volatility)
+7. [ ] dbt tests: keys, price bounds, 1,380 bars per full session, freshness
+8. [ ] Airflow DAG: extract, load, dbt build, retries, backfill
+9. [ ] Production deployment and alerts (hosting to decide)
 
 **Done when:** the DAG runs 5 days in a row alone, a one-month backfill replays without duplicates, all tests pass, the README explains the architecture.
 
@@ -141,6 +140,7 @@ Chosen because the project exists to learn and show them:
 
 **Known today:**
 
+- First step: one-off history load since 2010, in large blocks (one request per year, split by `session_date`), cost checked before paying (about $20 expected). Moved from phase 1 on Dec 28: 28 sessions are enough to build dbt
 - Baselines to beat: yesterday's range, 20-session mean
 - Only data known before 9:30 New York (no leakage)
 - Walk-forward validation, never a random split
@@ -224,7 +224,7 @@ Chosen because the project exists to learn and show them:
 | --- | --- | --- |
 | Do night hours (1:00 to 9:29) help the model? | Phase 2 | Walk-forward ablation, night until 9:29 vs cut at 1:00. If equal, drop yfinance night minutes |
 | Does the yfinance vs Databento gap hurt predictions? | Phase 4 | Compare night features from both sources every day |
-| Why is the Dec 15, 09:11 UTC bar missing? | v0.2 | Bars around it are thin (5 to 29 contracts), so a minute without trades is likely, not proven. Check the Databento quality flag for that day, and whether the session is close to the roll |
+| Why is the Dec 15, 09:11 UTC bar missing? | v0.3 | Bars around it are thin (5 to 29 contracts), so a minute without trades is likely, not proven. Check the Databento quality flag for that day, and whether the session is close to the roll |
 | Exclude degraded days? | Phase 2 | Measure the error with and without them |
 
 ## Schedule
