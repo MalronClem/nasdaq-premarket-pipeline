@@ -10,13 +10,15 @@ from google.cloud import storage
 
 from market_pipeline.extraction import SCHEMA, get_session_candles, get_session_cost
 from market_pipeline.landing import build_landing_path, is_already_uploaded, upload_to_landing
+from market_pipeline.sessions import get_session_dates
 
 MAX_SESSION_COST = 0.01
 NB_CANDLES_PER_SESSION = 1380
-SESSION_DATE = dt.date(2026, 11, 17)
 INSTRUMENT = "nq"
 SOURCE = "databento"
 BUCKET_NAME = "nasdaq-premarket-pipeline-landing"
+
+START_DATE, END_DATE = dt.date(2026, 11, 17), dt.date(2026, 12, 27)
 
 
 def creating_db_client() -> db.Historical:
@@ -35,16 +37,14 @@ def creating_gcs_client() -> storage.Client:
     return storage.Client(credentials=loader_credentials, project=project)
 
 
-def main():
-    db_client = creating_db_client()
-    gcs_client = creating_gcs_client()
-    landing_path = build_landing_path(SOURCE, SCHEMA, INSTRUMENT, SESSION_DATE)
+def process_session(db_client, gcs_client, session_date):
+    landing_path = build_landing_path(SOURCE, SCHEMA, INSTRUMENT, session_date)
 
     if is_already_uploaded(gcs_client, BUCKET_NAME, landing_path) is False:
-        session_cost = get_session_cost(db_client, SESSION_DATE)
-        print(f"Session {SESSION_DATE}: cost ${session_cost:.4f}")
+        session_cost = get_session_cost(db_client, session_date)
+        print(f"Session {session_date}: cost ${session_cost:.4f}")
         if session_cost < MAX_SESSION_COST:
-            session_df = get_session_candles(db_client, SESSION_DATE)
+            session_df = get_session_candles(db_client, session_date)
             print(f"Candles extracted: {len(session_df)}/{NB_CANDLES_PER_SESSION}")
             upload_to_landing(gcs_client, BUCKET_NAME, landing_path, session_df)
             print(f"Uploaded to gs://{BUCKET_NAME}/{landing_path}")
@@ -52,6 +52,15 @@ def main():
             sys.exit(f"Session cost is greater than ${MAX_SESSION_COST:.3f}, skipping extraction.")
     else:
         print(landing_path, "is already in GCS")
+
+
+def main():
+    gcs_client = creating_gcs_client()
+    db_client = creating_db_client()
+    dates_list = get_session_dates(START_DATE, END_DATE)
+
+    for date in dates_list:
+        process_session(db_client, gcs_client, date)
 
 
 if __name__ == "__main__":
