@@ -4,12 +4,11 @@ import io
 import google.cloud.storage as storage
 import pandas as pd
 
+import market_pipeline.sessions as sessions
+
 
 def build_landing_path(source: str, schema: str, instrument: str, session_date: dt.date) -> str:
-    if not isinstance(session_date, dt.date):
-        raise TypeError("session_date must be a date")
-    if isinstance(session_date, dt.datetime):
-        raise TypeError("session_date must be a date, not a datetime")
+    sessions.validate_session_date(session_date)
     return f"{source}/{schema}/{instrument}/{session_date.isoformat()}.parquet"
 
 

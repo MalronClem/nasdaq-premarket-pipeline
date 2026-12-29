@@ -67,8 +67,13 @@ def test_get_session_bounds(session_date, start, end):
 
 
 def test_get_session_bounds_invalid_input():
-    with pytest.raises(TypeError, match="Input must be a datetime.date."):
-        sessions.get_session_bounds("2026-11-17")  # Invalid input type
+    with pytest.raises(TypeError, match="session_date must be a date"):
+        sessions.get_session_bounds("2026-11-17")
+
+
+def test_get_session_bounds_rejects_datetime():
+    with pytest.raises(TypeError, match="not a datetime"):
+        sessions.get_session_bounds(dt.datetime(2026, 11, 17, 15, 0))
 
 
 @pytest.mark.parametrize(
@@ -90,3 +95,28 @@ def test_get_session_dates(start, end, expected):
 
     result = sessions.get_session_dates(start, end)
     assert result == expected
+
+
+@pytest.mark.parametrize(
+    "session_date, expected",
+    [
+        (dt.date(2026, 11, 17), 1380),
+        (dt.date(2026, 11, 26), 1140),
+        (dt.date(2026, 11, 27), 1155),
+    ],
+)
+def test_get_expected_bar_count(session_date, expected):
+    assert sessions.get_expected_bar_count(session_date) == expected
+
+
+@pytest.mark.parametrize(
+    "expected, received, result",
+    [
+        (1380, 1380, True),
+        (1380, 1379, True),
+        (1380, 1320, False),
+        (1380, 0, False),
+    ],
+)
+def test_is_complete_session(expected, received, result):
+    assert sessions.is_complete_session(expected=expected, received=received) is result

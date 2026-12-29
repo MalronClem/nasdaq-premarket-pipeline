@@ -11,10 +11,9 @@ from google.cloud import storage
 
 from market_pipeline.extraction import SCHEMA, get_session_candles, get_session_cost
 from market_pipeline.landing import build_landing_path, is_already_uploaded, upload_to_landing
-from market_pipeline.sessions import get_session_dates
+from market_pipeline.sessions import get_expected_bar_count, get_session_dates, is_complete_session
 
 MAX_SESSION_COST = 0.01
-NB_CANDLES_PER_SESSION = 1380
 INSTRUMENT = "nq"
 SOURCE = "databento"
 BUCKET_NAME = "nasdaq-premarket-pipeline-landing"
@@ -44,9 +43,16 @@ def process_session(db_client, gcs_client, session_date):
         print(f"Session {session_date}: cost ${session_cost:.4f}")
         if session_cost < MAX_SESSION_COST:
             session_df = get_session_candles(db_client, session_date)
-            print(f"Candles extracted: {len(session_df)}/{NB_CANDLES_PER_SESSION}")
-            upload_to_landing(gcs_client, BUCKET_NAME, landing_path, session_df)
-            print(f"Uploaded to gs://{BUCKET_NAME}/{landing_path}")
+            nb_candles_expected = get_expected_bar_count(session_date)
+            print(f"Candles extracted: {len(session_df)}/{nb_candles_expected}")
+            if is_complete_session(nb_candles_expected, len(session_df)):
+                upload_to_landing(gcs_client, BUCKET_NAME, landing_path, session_df)
+                print(f"Uploaded to gs://{BUCKET_NAME}/{landing_path}")
+            else:
+                sys.exit(
+                    f"Session {session_date} is incomplete: "
+                    f"{len(session_df)}/{nb_candles_expected} candles, nothing uploaded."
+                )
         else:
             sys.exit(f"Session cost is greater than ${MAX_SESSION_COST:.3f}, skipping extraction.")
     else:
