@@ -8,7 +8,7 @@ scratch/
 *.tfstate
 *.tfstate.*
 *.tfvars
-
+logs/
 CLAUDE.md
 CLAUDE.local.md
 .claude/
