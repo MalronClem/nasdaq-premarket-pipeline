@@ -1,8 +1,9 @@
 with morning as (
     select *
     from {{ ref("bars_1m") }}
-    where time(ts_event, "America/New_York") >= "09:30:00"
-      and time(ts_event, "America/New_York") < "12:00:00"
+    where
+        time(ts_event, "America/New_York") >= "09:30:00"
+        and time(ts_event, "America/New_York") < "12:00:00"
 ),
 
 summary as (
