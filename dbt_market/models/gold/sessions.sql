@@ -14,9 +14,17 @@ summary as (
         min_by(open, ts_event) as morning_open
     from morning
     group by session_date
+),
+
+ranges as (
+    select
+        *,
+        (morning_high - morning_low) / morning_open * 100 as morning_range_pct
+    from summary
 )
 
 select
     *,
-    (morning_high - morning_low) / morning_open * 100 as morning_range_pct
-from summary
+    lag(morning_range_pct) over (order by session_date) as previous_morning_range_pct
+
+from ranges
