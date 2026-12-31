@@ -31,3 +31,6 @@ models:
   - name: close
     data_tests:
     - not_null
+  - name: is_roll
+    data_tests:
+    - not_null
