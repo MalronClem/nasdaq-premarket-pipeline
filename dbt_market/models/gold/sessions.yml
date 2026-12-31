@@ -1,0 +1,21 @@
+version: 2
+
+models:
+- name: sessions
+  columns:
+  - name: session_date
+    data_tests:
+    - unique
+    - not_null
+  - name: morning_high
+    data_tests:
+    - not_null
+  - name: morning_low
+    data_tests:
+    - not_null
+  - name: morning_open
+    data_tests:
+    - not_null
+  - name: morning_range_pct
+    data_tests:
+    - not_null
